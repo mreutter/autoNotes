@@ -1,4 +1,4 @@
-import generator
+import src.generateDoc.generator as generator
 
 def main():
     generator.replace_values()

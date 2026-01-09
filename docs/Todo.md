@@ -1,4 +1,5 @@
 # Documentation
+ - [ ] General Documentation (README)
  - [ ] Installation Guide
  - [ ] General Structure (UML)
  - [ ] Process Strucure
