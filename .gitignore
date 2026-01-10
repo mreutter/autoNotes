@@ -6,6 +6,7 @@ store/notes
 # Local Documentation
 docs/*_L.md
 
+store/docx/*
 !store/docx/template/
 
 # Local unfinshed folders
