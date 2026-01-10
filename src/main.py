@@ -1,4 +1,4 @@
-import src.docx_generator.docx_generator as docx_generator
+import src.generator.docx_generator as docx_generator
 
 def main():
     docx_generator.replace_values()

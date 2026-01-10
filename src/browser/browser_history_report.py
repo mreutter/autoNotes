@@ -4,70 +4,14 @@ browser_history_report.py
 Extracts Chrome browser history, filters by timeframe,
 and produces a timestamped activity report.
 
-Future intent (documented but not implemented here):
-- Context inference via domain & keywords
-- Categorization (coding, productive, lookup, etc.)
-- User override of inferred context
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime 
 from urllib.parse import urlparse
 import re
 import os
-
+from src.utils.load import load_json
 from browser_history.browsers import Chrome
-
-
-# -----------------------------------------------------------------------------
-# Domain → Context hints (non-authoritative)
-# -----------------------------------------------------------------------------
-
-CONTEXTS = [
-    "Coding",
-    "Search",
-    "AI Chat",
-    "Development",
-    "Visualize",
-    "School",
-    "Office"
-]
-
-DOMAIN_CONTEXT_MAP = {
-    "stackoverflow.com": 0,
-    "geeksforgeeks.org": 0,
-    "developer.mozilla.org": 0,
-    "w3schools.com": 0,
-
-    "medium.com": 1,
-    "quora.com": 1,
-    "reddit.com": 1,
-    "google.com/search?": 1,
-
-    "chatgpt": 2,
-    "deepseek": 2,
-
-    "localhost": 3,
-    "swagger": 3,
-    "supabase": 3,
-    "github.com/mreutter/": 3,
-    "gitlab.com/reuttem1/": 3,
-
-    "lucid.app": 4,
-    "draw.io": 4,
-
-    "schulnetz": 5,
-    "moodle.gibz": 5,
-    "gitlab.com/GIBZ/": 5,
-    "gibz.zg": 5,
-
-    "roche.service-now.com/people_and_culture": 6,
-    "docs.google.com": 6,
-    "roche.com": 6,
-    "mail.google.com": 6,
-    "calendar.google.com": 6
-}
-
-IGNORE_CONTEXT = [5,6]
 
 # -----------------------------------------------------------------------------
 # History extraction
@@ -103,7 +47,7 @@ def extract_chrome_history(keywords):
             unassoc_records.append({"timestamp": timestamp.strftime("%H:%M:%S"),"url": url})
         else:
             # Convert context number
-            gathered_information["context"] = CONTEXTS[context_num]
+            gathered_information["context"] = CONTEXT[context_num]
             assoc_records.append(gathered_information)
 
     return assoc_records, unassoc_records
@@ -211,6 +155,16 @@ def main():
     """
     Extract recent Chrome history and print a timestamped report.
     """
+    global CONTEXT 
+    global DOMAIN_CONTEXT_MAP 
+    global IGNORE_CONTEXT 
+
+    domain_obj = load_json("src/browser", "domain.json")
+
+    CONTEXT = domain_obj.context
+    DOMAIN_CONTEXT_MAP = domain_obj.domain_context_map
+    IGNORE_CONTEXT = domain_obj.ignore_context
+    
     assoc_records, unassoc_records = extract_chrome_history()
     generate_timestamped_report(assoc_records, unassoc_records)
 
