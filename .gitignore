@@ -1,5 +1,7 @@
 # Client Data 
-store/
+store/report
+store/logs
+store/notes
 
 # Local Documentation
 docs/*_L.md

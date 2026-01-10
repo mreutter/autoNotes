@@ -1,0 +1,29 @@
+{
+    "positive_keywords": [
+        "api",
+        "data",
+        "cloud",
+        "devops",
+        "programming",
+        "script",
+        "internet",
+        "array",
+        "binary",
+        "dict",
+        "dictionary",
+        "function",
+        "parameter",
+        "switch"
+    ],
+    "negative_keywords": [
+        "why",
+        "how",
+        "is",
+        "in",
+        "when",
+        "does",
+        "?",
+        "do",
+        "have"
+    ]
+}
