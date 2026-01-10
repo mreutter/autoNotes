@@ -11,11 +11,9 @@ Environment variables:
 """
 
 import asyncio
-import json
-import gzip
-import os
 import websockets
-from typing import Any, Dict
+import json, gzip, base64
+import os
 
 
 # -----------------------------------------------------------------------------
@@ -30,20 +28,25 @@ WS_PORT = int(os.getenv("WS_PORT", "9000"))
 # Data handling
 # -----------------------------------------------------------------------------
 
-def handle_data(obj: Dict[str, Any]) -> None:
-    """
-    Handle DATA-type messages.
-    Intended for communication / coordination with an orchestrator.
-    """
-    print("TAB:", obj.get("tab"))
-    print("MSG:", obj.get("data"))
+def handle_data(obj):
+    data = obj["data"]
+    print(data) 
+    with open("req.txt", "w") as f:
+        f.write(obj["data"])
 
+    compressed = base64.b64decode(data["content"])
+    decompressed = gzip.decompress(compressed)
+
+    data["content"] = decompressed.decode("utf-8")
+
+    print("TAB:", obj.get("tab"))
+    print("MSG:", data)
 
 # -----------------------------------------------------------------------------
 # WebSocket handler
 # -----------------------------------------------------------------------------
 
-async def handler(ws: websockets.WebSocketServerProtocol) -> None:
+async def handler(ws: websockets.WebSocketServerProtocol):
     """
     Main WebSocket connection handler.
     Expects incoming messages to be JSON.
@@ -52,11 +55,6 @@ async def handler(ws: websockets.WebSocketServerProtocol) -> None:
     async for raw_msg in ws:
         # Step 1: Parse the outer JSON envelope (never gzip this)
         obj = json.loads(raw_msg)
-
-        # Step 2: Decompress ONLY the data field if it is bytes
-        # (control metadata remains untouched)
-        if isinstance(obj.get("data"), (bytes, bytearray)):
-            obj["data"] = gzip.decompress(obj["data"]).decode("utf-8")
 
         # Step 3: Route message by type
         if obj.get("type") == "DATA":
@@ -72,7 +70,7 @@ async def handler(ws: websockets.WebSocketServerProtocol) -> None:
 # Server lifecycle
 # -----------------------------------------------------------------------------
 
-async def main() -> None:
+async def main():
     """
     Start the WebSocket server and run indefinitely.
     """

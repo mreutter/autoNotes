@@ -161,7 +161,7 @@ def main():
     global DOMAIN_CONTEXT_MAP 
     global IGNORE_CONTEXT 
 
-    domain_obj = load_json("src/browser", "domain.json")
+    domain_obj = load_json("./src/browser/", "domain.json")
 
     CONTEXT = domain_obj["context"]
     DOMAIN_CONTEXT_MAP = domain_obj["domain_context_map"]

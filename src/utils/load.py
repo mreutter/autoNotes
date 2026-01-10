@@ -13,7 +13,7 @@ def load_json(path, filename):
     :param path: directory originating from project root 
     :param filename: filename of json file
     """
-    with open("./"+ path + "/" + filename) as f:
+    with open(path + filename) as f:
         return json.load(f)
 
 def load_file(path, filename):
@@ -23,5 +23,5 @@ def load_file(path, filename):
     :param path: directory originating from project root 
     :param filename: filename 
     """
-    with open("./"+ path + "/" + filename) as f:
+    with open(path + filename) as f:
         return f
