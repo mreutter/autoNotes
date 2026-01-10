@@ -8,4 +8,4 @@ python -m venv .
 Scripts\activate.ps1
 
 # Download requirements
-python -m pip install < requirements.txt
+python -m pip install -r requirements.txt

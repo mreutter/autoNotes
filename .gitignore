@@ -1,0 +1,12 @@
+# Client Data 
+store/
+
+# Local Documentation
+docs/*_L.md
+
+# Local unfinshed folders
+*/*_L*
+
+# Misc. Boilerplate
+.venv/
+__pycache__/

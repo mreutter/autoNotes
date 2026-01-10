@@ -10,7 +10,7 @@
     - Do `CTRL + SHIFT + P` in Visual Studio Code
     - Use the shortcut to run `Python Create New Enviroment`
 3. Install dependencies
-    - Use pip to install requirements: `python -m pip install < requirements.txt`
+    - Use pip to install requirements: `python -m pip install -r requirements.txt`
 4. Run `main.py` to start the program
 
 # Setup JS "Interceptor" Extension 
