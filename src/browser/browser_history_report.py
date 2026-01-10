@@ -14,7 +14,6 @@ from datetime import datetime, timedelta
 from urllib.parse import urlparse
 import re
 import os
-import json
 
 from browser_history.browsers import Chrome
 
@@ -74,10 +73,6 @@ IGNORE_CONTEXT = [5,6]
 # History extraction
 # -----------------------------------------------------------------------------
 
-def load_keywords():
-    with open("./store/keywords.json") as f:
-        return json.load(f)
-
 def extract_chrome_history(keywords):
     """
     Gets and filters the browser history and extracts information for the entries.
@@ -118,7 +113,7 @@ def extract_chrome_history(keywords):
 # Context inference (lightweight, heuristic only)
 # -----------------------------------------------------------------------------
 
-def infer_information(timestamp, url, title, keywords):
+def infer_information(timestamp, url, title):
     """
     Gets information from title and URL via simple parsing.
     """
@@ -171,7 +166,7 @@ def generate_timestamped_report(assoc_records, unassoc_records):
     assoc_records.sort(key=lambda r: r["timestamp"])
     unassoc_records.sort(key=lambda r: r["timestamp"])
 
-    report_path = "./store/report/browse/" + str(datetime.now().strftime("%d-%m-%Y"))+ "/"
+    report_path = "./store/report/" + str(datetime.now().strftime("%d-%m-%Y"))+ "/browse/"
     if not os.path.exists(report_path):
         os.makedirs(report_path)
 
@@ -216,8 +211,7 @@ def main():
     """
     Extract recent Chrome history and print a timestamped report.
     """
-    keywords = load_keywords()
-    assoc_records, unassoc_records = extract_chrome_history(keywords)
+    assoc_records, unassoc_records = extract_chrome_history()
     generate_timestamped_report(assoc_records, unassoc_records)
 
 if __name__ == "__main__":
