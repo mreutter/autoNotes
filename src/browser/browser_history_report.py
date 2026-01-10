@@ -6,10 +6,12 @@ and produces a timestamped activity report.
 
 """
 
+import sys, os
+sys.path[0] = os.getcwd()
 from datetime import datetime 
-from urllib.parse import urlparse
+
 import re
-import os
+from urllib.parse import urlparse
 from src.utils.load import load_json
 from browser_history.browsers import Chrome
 
@@ -17,7 +19,7 @@ from browser_history.browsers import Chrome
 # History extraction
 # -----------------------------------------------------------------------------
 
-def extract_chrome_history(keywords):
+def extract_chrome_history():
     """
     Gets and filters the browser history and extracts information for the entries.
     """
@@ -35,7 +37,7 @@ def extract_chrome_history(keywords):
         if timestamp.date() < boundary:
             continue
 
-        gathered_information = infer_information(timestamp, url, title, keywords)
+        gathered_information = infer_information(timestamp, url, title)
         
         context_num = gathered_information["context"]
         # Ignore
@@ -161,9 +163,9 @@ def main():
 
     domain_obj = load_json("src/browser", "domain.json")
 
-    CONTEXT = domain_obj.context
-    DOMAIN_CONTEXT_MAP = domain_obj.domain_context_map
-    IGNORE_CONTEXT = domain_obj.ignore_context
+    CONTEXT = domain_obj["context"]
+    DOMAIN_CONTEXT_MAP = domain_obj["domain_context_map"]
+    IGNORE_CONTEXT = domain_obj["ignore_context"]
     
     assoc_records, unassoc_records = extract_chrome_history()
     generate_timestamped_report(assoc_records, unassoc_records)
