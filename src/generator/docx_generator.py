@@ -1,26 +1,47 @@
+import sys, os;
+sys.path[0] = os.getcwd()
+
 from docxtpl import DocxTemplate
-from src.utils.load import load_json 
+from src.utils.load import load_json
 
-# Load an existing Google Docs exported .docx
-path = "document.docx"
-user_config = load_json("src/generator, lerndoku_user.json")
+def load_reports():
+    user_config = load_json("./src/generator/", "lerndoku_user.json")
+    report_path = "./store/report/"
 
-def replace_values():
-    template = DocxTemplate(path)
-    blocks = [
-        {"date": "2025-11-07", "weather": "Sunny"},
-        {"date": "2025-11-08", "weather": "Rainy"},
-        {"date": "2025-11-09", "weather": "Cloudy"},
-    ]
-    context = {
-        "name": "Bob Andrews",
-        "blocks": blocks
-    }
-    template.render(context)
-    template.save("generated.docx")
+    days = os.listdir(report_path)
 
-# check store/report/ for day and generate template accordingly
-# Sources from browse history
+    months = ["JAN", "FEB", "MAR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    reports = []
+    for d in days:
+        try:
+            r = load_json(report_path + d + "/","day.json")
+        except:
+            print("Couldnt find daily report for: "+ d)
+            continue
+        
+        date_parts = d.split("-")
+        month = int(date_parts[1]) - 1
+        r["date"] = date_parts[0] +"-"+ months[month] +"-"+date_parts[2]
+        reports.append(r)
+ 
+    user_config["dailyReport"] = reports
+    user_config["summary"] = "Es war ok"
+    user_config["sources"] = []
+    user_config["attachments"] = []
+    
+    return user_config
 
-# Foot notes
-# Summary
+def generate_document(language = "de"):
+    path = "./store/docx/"
+    template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
+    
+    content = load_reports()
+
+    template.render(content)
+    template.save(path + content["module"] + "_Lerndoku.docx")
+
+def main():
+    generate_document("de")
+
+if __name__ == "__main__":
+    main()

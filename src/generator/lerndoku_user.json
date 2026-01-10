@@ -1,6 +1,7 @@
 {
-    "firstname": "Bob",
-    "lastname": "Bieber",
+    "firstName": "Bob",
+    "lastName": "Bieber",
+    "job": "Informatiker Applikationsentwicklung Way-up",
     "module": "M123",
     "semester": "1/2",
     "dueDate": "13.1.26"
