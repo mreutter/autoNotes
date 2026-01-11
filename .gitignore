@@ -1,14 +1,12 @@
 # Client Data 
-store/report
-store/logs
-store/notes
-store/convo
+store/
+!store/user/
 
 # Local Documentation
 docs/*_L.md
 
 # Local unfinshed folders
-*/*_L*
+*_L*
 
 # Misc. Boilerplate
 .venv/
