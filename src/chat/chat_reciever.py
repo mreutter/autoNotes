@@ -10,10 +10,12 @@ Environment variables:
   WS_PORT (default: 9000)
 """
 
+import os, sys
+sys.path[0] = os.getcwd()
+
 import asyncio
 import websockets
 import json, gzip, base64
-import os
 
 
 # -----------------------------------------------------------------------------
@@ -29,42 +31,40 @@ WS_PORT = int(os.getenv("WS_PORT", "9000"))
 # -----------------------------------------------------------------------------
 
 def handle_data(obj):
-    data = obj["data"]
-    print(data) 
-    with open("req.txt", "w") as f:
-        f.write(obj["data"])
+    # Loads data part
+    data = json.loads(obj["data"])
 
+    print("Recieved form: "+ data["provider"])
+
+    # Converts compressed data into usable json object
     compressed = base64.b64decode(data["content"])
     decompressed = gzip.decompress(compressed)
+    content = decompressed.decode("utf-8")
+    exchange_obj = json.loads(content)
 
-    data["content"] = decompressed.decode("utf-8")
+    # Associate to conversation and parent -> form a tree
 
-    print("TAB:", obj.get("tab"))
-    print("MSG:", data)
+    with open("chat.txt","w") as f:
+        f.write(content)
 
 # -----------------------------------------------------------------------------
 # WebSocket handler
 # -----------------------------------------------------------------------------
 
-async def handler(ws: websockets.WebSocketServerProtocol):
+async def handler(ws):
     """
-    Main WebSocket connection handler.
-    Expects incoming messages to be JSON.
-    If obj["data"] is gzip-compressed bytes, it will be decompressed.
+    Handles incoming messages from the "interceptor" chrome extension.
+    Has a control protcol "CTRL" or "DATA" protocol to handle data differently.
+    When data is recieved passes lets the data handler deal with it.
     """
     async for raw_msg in ws:
-        # Step 1: Parse the outer JSON envelope (never gzip this)
+        # Determines messaging metadata like its type and tabId
         obj = json.loads(raw_msg)
 
-        # Step 3: Route message by type
         if obj.get("type") == "DATA":
             handle_data(obj)
         else:
             print("CTRL:", obj.get("data"))
-
-        # Optional response hook (unchanged / intentionally unused)
-        # await ws.send(json.dumps(...))
-
 
 # -----------------------------------------------------------------------------
 # Server lifecycle
@@ -74,6 +74,7 @@ async def main():
     """
     Start the WebSocket server and run indefinitely.
     """
+
     print(f"Starting WebSocket server on ws://{WS_ADDR}:{WS_PORT}")
     async with websockets.serve(handler, WS_ADDR, WS_PORT):
         await asyncio.Future()  # run forever
