@@ -2,12 +2,10 @@
 store/report
 store/logs
 store/notes
+store/convo
 
 # Local Documentation
 docs/*_L.md
-
-store/docx/*
-!store/docx/template/
 
 # Local unfinshed folders
 */*_L*

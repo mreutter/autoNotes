@@ -32,7 +32,7 @@ def load_reports(path):
     return user_config
 
 def generate_document(language = "de"):
-    path = "./store/docx/"
+    path = "./store/user/"
     
     content = load_reports(path)
     template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
