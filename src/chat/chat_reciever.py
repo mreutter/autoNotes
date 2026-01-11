@@ -37,7 +37,7 @@ WS_PORT = int(os.getenv("WS_PORT", "9000"))
 
 def handle_data(obj):
     # Loads data part
-    data = json.loads(obj["data"])
+    data = obj["data"]
     provider = data["provider"]
 
     exchange_obj = None
