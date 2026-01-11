@@ -15,7 +15,9 @@ sys.path[0] = os.getcwd()
 
 import asyncio
 import websockets
-import json, gzip, base64
+import json, gzip, base64, re
+import logging, datetime
+logger = logging.getLogger(__name__)
 
 from src.utils.load import load_json
 from src.utils.store import store_json
@@ -32,17 +34,32 @@ WS_PORT = int(os.getenv("WS_PORT", "9000"))
 # Data handling
 # -----------------------------------------------------------------------------
 
+
 def handle_data(obj):
     # Loads data part
     data = json.loads(obj["data"])
+    provider = data["provider"]
 
-    # Converts compressed data into usable json object
-    compressed = base64.b64decode(data["content"])
-    decompressed = gzip.decompress(compressed)
-    content = decompressed.decode("utf-8")
-    exchange_obj = json.loads(content)
+    exchange_obj = None
+    decompStat = False
+    try:
+        # Converts compressed data into usable json object
+        compressed = base64.b64decode(data["content"])
+        decompressed = gzip.decompress(compressed)
+        text = decompressed.decode("utf-8")
+        decompStat = True
+        
+        content = re.sub(r"\\\"","\"", text)
+        content = re.sub(r"\\{2,}", r"\\", content)[1:-1]
+        exchange_obj = json.loads(content)
+    except:
+        reason = "parse" if decompStat else "decompress"
+        logger.error(f"[{datetime.datetime.now()}]({provider}) Failed to {reason}: "+ obj["data"])
+        return
+    
+    logger.info(f"[{datetime.datetime.now()}]({provider}) Successfully recieved exchange.")
 
-    match data["provider"]:
+    match provider:
         case "chatgpt":
             handle_chatgpt(exchange_obj)
         case "deepseek":
@@ -50,7 +67,7 @@ def handle_data(obj):
         case "gemini":
             print("Gemini handling not implemented.")
         case _:
-            print("Unkown Provider: "+data["provider"])
+            print("Unkown Provider: "+provider)
 
 
 def handle_chatgpt(exchange):
@@ -109,6 +126,12 @@ async def main():
     """
     Start the WebSocket server and run indefinitely.
     """
+    filename =  datetime.datetime.now().strftime("%d-%m-%Y") +".txt" 
+    path = "./store/logs/chat_recieve/"
+    if not os.path.exists(path): 
+        os.makedirs(path)
+
+    logging.basicConfig(filename=path + filename, level=logging.INFO)
 
     print(f"Starting WebSocket server on ws://{WS_ADDR}:{WS_PORT}")
     async with websockets.serve(handler, WS_ADDR, WS_PORT):
