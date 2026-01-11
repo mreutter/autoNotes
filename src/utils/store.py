@@ -14,7 +14,7 @@ def store_json(path, filename, obj):
     :param filename: filename of json file
     """
     file = open(path + filename, "w")
-    file.write(json.dump(obj))
+    file.write(json.dumps(obj))
     file.close()
 
 def store_file(path, filename, content):

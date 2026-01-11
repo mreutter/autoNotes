@@ -17,6 +17,8 @@ import asyncio
 import websockets
 import json, gzip, base64
 
+from src.utils.load import load_json
+from src.utils.store import store_json
 
 # -----------------------------------------------------------------------------
 # Configuration (via environment variables)
@@ -34,19 +36,52 @@ def handle_data(obj):
     # Loads data part
     data = json.loads(obj["data"])
 
-    print("Recieved form: "+ data["provider"])
-
     # Converts compressed data into usable json object
     compressed = base64.b64decode(data["content"])
     decompressed = gzip.decompress(compressed)
     content = decompressed.decode("utf-8")
     exchange_obj = json.loads(content)
 
-    # Associate to conversation and parent -> form a tree
+    match data["provider"]:
+        case "chatgpt":
+            handle_chatgpt(exchange_obj)
+        case "deepseek":
+            print("deepseek handling not implemented.")
+        case "gemini":
+            print("Gemini handling not implemented.")
+        case _:
+            print("Unkown Provider: "+data["provider"])
 
-    with open("chat.txt","w") as f:
-        f.write(content)
 
+def handle_chatgpt(exchange):
+    # Create path if doesnt exist
+    path = "./store/convo/chatgpt/" + exchange["convoId"] + "/"
+    if not os.path.exists(path):
+        os.makedirs(path)
+
+    # Try to open previous tree
+    tree = None
+    try:
+        tree = load_json(path, "tree.json")
+    except:
+        tree = {}
+
+    # Assign parent
+    if exchange.get("parentMessageId", None) == None:
+        tree[exchange["messageId"]] = "./" # Declare as root
+    else:
+        tree[exchange["messageId"]] = exchange["parentMessageId"]
+    # Store tree
+    store_json(path, "tree.json", tree)
+
+    # Store data
+    request_response = {
+        "timestamp": exchange["timestamp"],
+        "question": exchange["request"],
+        "awnser": exchange["response"]
+    }
+    store_json(path, exchange["messageId"]+".json", request_response)
+  
 # -----------------------------------------------------------------------------
 # WebSocket handler
 # -----------------------------------------------------------------------------
