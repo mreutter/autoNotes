@@ -4,8 +4,8 @@ sys.path[0] = os.getcwd()
 from docxtpl import DocxTemplate
 from src.utils.load import load_json
 
-def load_reports():
-    user_config = load_json("./src/generator/", "lerndoku_user.json")
+def load_reports(path):
+    user_config = load_json(path + "template/", "lerndoku_user.json")
     report_path = "./store/report/"
 
     days = os.listdir(report_path)
@@ -25,7 +25,7 @@ def load_reports():
         reports.append(r)
  
     user_config["dailyReport"] = reports
-    user_config["summary"] = "Es war ok"
+    user_config["summary"] = "Fazit"
     user_config["sources"] = []
     user_config["attachments"] = []
     
@@ -33,9 +33,9 @@ def load_reports():
 
 def generate_document(language = "de"):
     path = "./store/docx/"
-    template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
     
-    content = load_reports()
+    content = load_reports(path)
+    template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
 
     template.render(content)
     template.save(path + content["module"] + "_Lerndoku.docx")
