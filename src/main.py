@@ -3,12 +3,13 @@ sys.path[0] = os.getcwd()
 
 import shutil
 import subprocess
+import signal
 import time
 import logging
+logger = logging.getLogger(__name__)
 
 from datetime import datetime
 from src.utils.store import store_file, store_json
-logger = logging.getLogger()
 
 
 PROJECT_ROOT = os.path.abspath(os.getcwd())
@@ -58,12 +59,17 @@ class Task:
         self.process.terminate()
 
 class Orchestrator:
-    """Minimal orchestrator: start + status only."""
+    """Interface to access all tasks and get information from them."""
 
     def __init__(self):
         self.tasks = {}
 
     def start(self, alias):
+        """
+        Starts a process with the given alias.
+        
+        :param alias: The alias of the task to be started
+        """
         if alias not in ALIAS_REGISTRY:
             print("Alias not allowed")
             return
@@ -87,7 +93,10 @@ class Orchestrator:
             logger.info(f"[{timestamp}] Completed running {alias}...")
     
     def stop(self, alias):
-        """Stop a running service."""
+        """
+        Stop a given task by its alias.        
+        :param alias: The alias of the task to be stopped
+        """
         task = self.tasks.get(alias)
         if not task:
             print("Task not found")
@@ -103,6 +112,9 @@ class Orchestrator:
     
 
     def status(self):
+        """
+        Returns the status (whether they are running or not) of all tasks.        
+        """
         for alias in ALIAS_REGISTRY:
             task = self.tasks.get(alias)
             if not task:
@@ -113,9 +125,23 @@ class Orchestrator:
             runtime = time.time() - task.start_time
             print(f"{alias:12} | alive={alive} | {runtime:.1f}s")
 
+def shutdown(orch):
+    """
+    Stops all residual tasks and stops process
+    
+    :param orch: Reference to Orchistrator to get Tasks
+    """
+    for t in orch.tasks:
+        orch.stop(t)
+    sys.exit(0)
 
-def main():
+def CLI():
+    """
+    Handles all CLI Logic and enables user to control tasks via commands.
+    """
     orch = Orchestrator()
+
+    signal.signal(signal.SIGINT, lambda a, b: shutdown(orch))
 
     while True:
         cmd = input("orch> ").strip().split()
@@ -130,9 +156,7 @@ def main():
             case "status":
                 orch.status()
             case "exit":
-                # Stop all residual tasks
-                for t in orch.tasks:
-                    orch.stop(t)
+                shutdown(orch)
                 break
             case "flush":
                 logger.info("Flushing user data.")
@@ -167,8 +191,7 @@ def main():
             case _:
                 print("Commands: start <alias>, stop <alias>, status, exit, flush")
 
-
-if __name__ == "__main__":
+def main():
     filename = datetime.now().strftime("%d-%m-%Y") + ".txt"
     log_path = "./store/logs/orchistrator/"
 
@@ -176,4 +199,8 @@ if __name__ == "__main__":
         os.makedirs(log_path)
 
     logging.basicConfig(filename=log_path + filename, level=logging.INFO)
+    CLI()
+
+
+if __name__ == "__main__":
     main()

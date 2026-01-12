@@ -3,12 +3,18 @@ sys.path[0] = os.getcwd()
 
 from datetime import datetime
 import logging
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
+
 from docxtpl import DocxTemplate
 from src.utils.load import load_json, load_file
 
-def load_reports(path):
-    user_config = load_json(path + "/", "lerndoku_user.json")
+def load_reports():
+    """
+    Loads all "day.json" files from their daily directories at "./store/report/<date>/" and converts it into a format the template can use.
+    """
+    path = "./store/user/"
+    user_config = load_json(path, "lerndoku_user.json")
+
     report_path = "./store/report/"
     days = []
     try:
@@ -42,6 +48,11 @@ def load_reports(path):
     return user_config
 
 def generate_document(language = "de"):
+    """
+    Loads the reports (user written) and all relevant data and generates a .docx file according to the template.
+    
+    :param language: Loads the template for the given language.
+    """
     path = "./store/user/"
     
     content = load_reports(path)

@@ -71,6 +71,11 @@ def handle_data(obj):
 
 
 def handle_chatgpt(exchange):
+    """
+    Accepts the exchange captured and formats and stores it in "./store/convo/"
+    
+    :param exchange: Object containing: Question, Awnser, Timestamp, MessageId, ParentMessageId, ConvoId
+    """
     # Create path if doesnt exist
     path = "./store/convo/chatgpt/" + exchange["convoId"] + "/"
     if not os.path.exists(path):
@@ -88,6 +93,7 @@ def handle_chatgpt(exchange):
         tree[exchange["messageId"]] = "./" # Declare as root
     else:
         tree[exchange["messageId"]] = exchange["parentMessageId"]
+
     # Store tree
     store_json(path, "tree.json", tree)
 
@@ -95,7 +101,7 @@ def handle_chatgpt(exchange):
     request_response = {
         "timestamp": exchange["timestamp"],
         "question": exchange["request"],
-        "awnser": exchange["response"]
+        "awnser": re.sub(r"\\n", "\n",exchange["response"])
     }
     store_json(path, exchange["messageId"]+".json", request_response)
   
@@ -124,6 +130,7 @@ async def handler(ws):
 
 async def main():
     """
+    Setup Logging.
     Start the WebSocket server and run indefinitely.
     """
     filename =  datetime.datetime.now().strftime("%d-%m-%Y") +".txt" 
