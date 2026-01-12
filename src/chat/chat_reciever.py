@@ -20,7 +20,7 @@ import logging, datetime
 logger = logging.getLogger(__name__)
 
 from src.utils.load import load_json
-from src.utils.store import store_json
+from src.utils.store import store_json, store_file
 
 # -----------------------------------------------------------------------------
 # Configuration (via environment variables)
@@ -88,23 +88,27 @@ def handle_chatgpt(exchange):
     except:
         tree = {}
 
-    # Assign parent
-    if exchange.get("parentMessageId", None) == None:
-        tree[exchange["messageId"]] = "./" # Declare as root
-    else:
-        tree[exchange["messageId"]] = exchange["parentMessageId"]
+    tree[exchange["messageId"]] = {
+        "parent": exchange.get("parentMessageId","./"), # If no parent given declare as root
+        "question": exchange["request"],
+        "timestamp": exchange["timestamp"] 
+    }
 
     # Store tree
     store_json(path, "tree.json", tree)
 
-    # Store data
-    request_response = {
-        "timestamp": exchange["timestamp"],
-        "question": exchange["request"],
-        "awnser": re.sub(r"\\n", "\n",exchange["response"])
-    }
-    store_json(path, exchange["messageId"]+".json", request_response)
-  
+    # Store awnser
+    unicode_removed = re.sub(r"\\u[0-9a-fA-F]{4}", "", exchange["response"])
+    newlined_result = re.sub(r"\\n", "\n",unicode_removed)
+
+    filename = exchange["messageId"]+".txt"
+
+    try:
+        store_file(path, filename, newlined_result)
+        logger.info("Successfully wrote: "+ filename)
+    except Exception as e:
+        logger.error("Couldnt write to: " + filename + " because of: " + e)
+
 # -----------------------------------------------------------------------------
 # WebSocket handler
 # -----------------------------------------------------------------------------

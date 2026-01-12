@@ -8,7 +8,7 @@ Adds helper functions to store files
 
 def store_json(path, filename, obj):
     """
-    store_file stores the json file at the given directory (or creates if path doesnt exist)
+    store_file stores the json file at the given directory 
     
     :param path: directory originating from project root 
     :param filename: filename of json file
@@ -19,7 +19,7 @@ def store_json(path, filename, obj):
 
 def store_file(path, filename, content):
     """
-    store_file stores the file at the given directory (or creates if path doesnt exist)
+    store_file stores the file at the given directory 
 
     :param path: directory originating from project root 
     :param filename: filename 
