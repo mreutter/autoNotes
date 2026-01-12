@@ -1,33 +1,43 @@
 import sys, os;
 sys.path[0] = os.getcwd()
 
+from datetime import datetime
+import logging
+logger = logging.getLogger()
 from docxtpl import DocxTemplate
-from src.utils.load import load_json
+from src.utils.load import load_json, load_file
 
 def load_reports(path):
     user_config = load_json(path + "/", "lerndoku_user.json")
     report_path = "./store/report/"
-
-    days = os.listdir(report_path)
+    days = []
+    try:
+        days = os.listdir(report_path)
+    except:
+        pass
 
     months = ["JAN", "FEB", "MAR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
     reports = []
     for d in days:
         try:
             r = load_json(report_path + d + "/","day.json")
+            logger.info("Read reports for day: "+ d)
         except:
             print("Couldnt find daily report for: "+ d)
+            logger.error("Couldnt find daily report for: "+ d)
             continue
         
         date_parts = d.split("-")
         month = int(date_parts[1]) - 1
         r["date"] = date_parts[0] +"-"+ months[month] +"-"+date_parts[2]
         reports.append(r)
- 
+    
     user_config["dailyReport"] = reports
-    user_config["summary"] = "Fazit"
-    user_config["sources"] = []
-    user_config["attachments"] = []
+    user_config["summary"] = load_file(path, "summary.txt")
+    user_config["sources"] = load_json(path, "sources.json")
+    user_config["attachments"] = load_json(path, "attachments.json")
+    
+    logger.info("Read miscellaneous data for: "+ user_config["module"])
     
     return user_config
 
@@ -38,10 +48,24 @@ def generate_document(language = "de"):
     template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
 
     template.render(content)
-    template.save("./store/docx/" + content["module"] + "_Lerndoku.docx")
+
+    docx_path = "./store/docx/"
+    docx_name = content["module"] + "_Lerndoku.docx"
+    if not os.path.exists(docx_path):
+        os.makedirs(docx_path)
+    
+    template.save(docx_path + docx_name)
+    logger.info(f"Created {docx_name}.")
 
 def main():
     generate_document("de")
 
 if __name__ == "__main__":
+    filename = datetime.now().strftime("%d-%m-%Y") + ".txt"
+    log_path = "./store/logs/lerndoku/"
+    
+    if not os.path.exists(log_path):
+        os.makedirs(log_path)
+    
+    logging.basicConfig(filename=log_path + filename, level=logging.INFO)
     main()

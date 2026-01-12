@@ -1,9 +1,15 @@
 import sys, os
+sys.path[0] = os.getcwd()
+
 import shutil
 import subprocess
 import time
+import logging
 
-sys.path[0] = os.getcwd()
+from datetime import datetime
+from src.utils.store import store_file, store_json
+logger = logging.getLogger()
+
 
 PROJECT_ROOT = os.path.abspath(os.getcwd())
 
@@ -71,10 +77,14 @@ class Orchestrator:
         self.tasks[alias] = task
 
         print(f"Starting {alias}...")
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        logger.info(f"[{timestamp}] Starting {alias}...")
         task.start()
 
         if meta["mode"] == "sync":
             print(f"{alias} completed")
+            timestamp = datetime.now().strftime("%H:%M:%S")
+            logger.info(f"[{timestamp}] Completed running {alias}...")
     
     def stop(self, alias):
         """Stop a running service."""
@@ -86,6 +96,8 @@ class Orchestrator:
         try:
             task.stop()
             print(f"{alias} stopped")
+            timestamp = datetime.now().strftime("%H:%M:%S")
+            logger.info(f"[{timestamp}] Stopped {alias}.")
         except RuntimeError as e:
             print(e)
     
@@ -118,15 +130,50 @@ def main():
             case "status":
                 orch.status()
             case "exit":
+                # Stop all residual tasks
+                for t in orch.tasks:
+                    orch.stop(t)
                 break
             case "flush":
-                shutil.rmtree(PROJECT_ROOT + "/store/convo/")
-                shutil.rmtree(PROJECT_ROOT + "/store/docx/")
-                shutil.rmtree(PROJECT_ROOT + "/store/logs/")
-                shutil.rmtree(PROJECT_ROOT + "/store/report/")
+                logger.info("Flushing user data.")
+
+                # Remove gathered data
+                try:
+                    shutil.rmtree(PROJECT_ROOT + "/store/logs/")
+                    logger.info("Removed logs directory.")
+                except OSError:
+                    pass
+                try:
+                    shutil.rmtree(PROJECT_ROOT + "/store/docx/")
+                    logger.info("Removed docx directory.")
+                except:
+                    pass
+                try:
+                    shutil.rmtree(PROJECT_ROOT + "/store/convo/")
+                    logger.info("Removed convo directory.")
+                except:
+                    pass
+                try:
+                    shutil.rmtree(PROJECT_ROOT + "/store/report/")
+                    logger.info("Removed report directory.")
+                except:
+                    pass
+
+                user_path = "./store/user/"
+                store_file(user_path, "summary.txt", "")
+                store_json(user_path, "sources.json", [{"attachment": ""}])
+                store_json(user_path, "attachments.json", [{"resource": "", "source": ""}])
+                logger.info("Created empty document templates.")
             case _:
-                print("Commands: start <alias>, stop <alias>, status, exit")
+                print("Commands: start <alias>, stop <alias>, status, exit, flush")
 
 
 if __name__ == "__main__":
+    filename = datetime.now().strftime("%d-%m-%Y") + ".txt"
+    log_path = "./store/logs/orchistrator/"
+
+    if not os.path.exists(log_path):
+        os.makedirs(log_path)
+
+    logging.basicConfig(filename=log_path + filename, level=logging.INFO)
     main()
