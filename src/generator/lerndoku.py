@@ -5,7 +5,7 @@ from docxtpl import DocxTemplate
 from src.utils.load import load_json
 
 def load_reports(path):
-    user_config = load_json(path + "template/", "lerndoku_user.json")
+    user_config = load_json(path + "/", "lerndoku_user.json")
     report_path = "./store/report/"
 
     days = os.listdir(report_path)
@@ -38,7 +38,7 @@ def generate_document(language = "de"):
     template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
 
     template.render(content)
-    template.save(path + content["module"] + "_Lerndoku.docx")
+    template.save("./store/docx/" + content["module"] + "_Lerndoku.docx")
 
 def main():
     generate_document("de")
