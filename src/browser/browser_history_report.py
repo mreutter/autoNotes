@@ -9,10 +9,13 @@ and produces a timestamped activity report.
 import sys, os
 sys.path[0] = os.getcwd()
 from datetime import datetime 
-
 import re
+import logging
+logger = logging.getLogger(__name__)
+
 from urllib.parse import urlparse
 from src.utils.load import load_json
+from src.utils.store import store_file, store_json
 from browser_history.browsers import Chrome
 
 # -----------------------------------------------------------------------------
@@ -87,6 +90,7 @@ def infer_information(timestamp, url, title):
 
     obj = {
         "timestamp": timestamp.strftime("%H:%M:%S"),
+        "url": url,
         "service": service,
         "context": context,
         "topic": topic,
@@ -112,43 +116,44 @@ def generate_timestamped_report(assoc_records, unassoc_records):
     assoc_records.sort(key=lambda r: r["timestamp"])
     unassoc_records.sort(key=lambda r: r["timestamp"])
 
+    # Create Path
     report_path = "./store/report/" + str(datetime.now().strftime("%d-%m-%Y"))+ "/browse/"
     if not os.path.exists(report_path):
         os.makedirs(report_path)
 
-    assoc_lines = ""
-    unassoc_lines = ""
-
-    for record in assoc_records:
-        for value in record.values():
-            assoc_lines += value + "\n"
-        assoc_lines += "\n"
-
-    for record in unassoc_records:
-        for value in record.values():
-            unassoc_lines += value + "\n"
-        unassoc_lines += "\n"
-
+    # All associated urls
     try:
+        filename = "assoc.json"
         if len(assoc_records) > 0:
-            assoc_file = open(report_path + "assoc.txt", "w")
-            assoc_file.write(assoc_lines)
-            assoc_file.close()
+            store_json(report_path, filename, assoc_records)
+        logger.info(f"Created {filename} report at: "+ report_path)
     except OSError:
-        print("Failed to open assoc.txt file at: " + report_path)
-        # Log file error
-    
-    try:
-        if len(unassoc_records) > 0:
-            unassoc_file = open(report_path + "unassoc.txt", "w")
-            unassoc_file.write(unassoc_lines)
-            unassoc_file.close()
-    except OSError:
-        print("Failed to open unassoc.txt file at: " + report_path)
-        # Log file error
-    
-    return True
+        logger.error(f"Failed to create {filename} file at: " + report_path)
 
+    # All unassociated urls    
+    try:
+        filename = "unassoc.json"
+        if len(unassoc_records) > 0:
+            store_json(report_path, filename, unassoc_records) 
+        logger.info(f"Created {filename} report at: "+ report_path)
+    except OSError:
+        logger.error(f"Failed to create {filename} file at: " + report_path)
+
+    # Create Report
+    try:
+        filename = "day.json"
+        day_obj = {
+            "workflow": "",
+            "learnings": "",
+            "competences": [
+                
+            ],
+            "example": ""
+        }
+        store_json(report_path, filename, day_obj)
+        logger.info(f"Created {filename} report at: "+ report_path)
+    except:
+        logger.error(f"Failed to create {filename} at: " + report_path)
 
 # -----------------------------------------------------------------------------
 # Entry point
@@ -161,6 +166,13 @@ def main():
     global DOMAIN_CONTEXT_MAP 
     global IGNORE_CONTEXT 
 
+    filename =  datetime.now().strftime("%d-%m-%Y") +".txt" 
+    log_path = "./store/logs/browser_history/"
+    if not os.path.exists(log_path):
+        os.makedirs(log_path)
+    
+    logging.basicConfig(filename=log_path + filename, level=logging.INFO)
+    
     domain_obj = load_json("./src/browser/", "domain.json")
 
     CONTEXT = domain_obj["context"]
