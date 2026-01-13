@@ -61,6 +61,13 @@ class Orchestrator:
     """Interface to access all tasks and get information from them."""
 
     def __init__(self):
+        alias_keys = ALIAS_REGISTRY.keys()
+        key_length = 0
+        for k in alias_keys:
+            if len(k) > key_length:
+                key_length = len(k)
+
+        self.length_service_name = key_length
         self.tasks = {}
 
     def start(self, alias):
@@ -117,17 +124,20 @@ class Orchestrator:
         """
         for alias in ALIAS_REGISTRY:
             task = self.tasks.get(alias)
+            padding = self.length_service_name - len(alias)
+            padded_name = alias + padding * " "
+
             if not task:
-                print(f"{alias:12} | inactive |")
+                print(f"{padded_name} | inactive |")
                 continue
 
             alive = task.process.poll() is None
 
             if alive:
                 runtime = time.time() - task.start_time
-                print(f"{alias:12} | active | {runtime:.1f}s")
+                print(f"{padded_name} |  active  | {runtime:.1f}s")
             else:
-                print(f"{alias:12} | inactive |")
+                print(f"{padded_name} | inactive |")
 
 def shutdown(orch):
     """

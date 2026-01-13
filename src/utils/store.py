@@ -24,6 +24,6 @@ def store_file(path, filename, content):
     :param path: directory originating from project root 
     :param filename: filename 
     """
-    file = open(path + filename, "w")
+    file = open(path + filename, "w", encoding="utf-8")
     file.write(content)
     file.close()
