@@ -41,7 +41,7 @@ def load_reports():
     user_config["dailyReport"] = reports
     user_config["summary"] = load_file(path, "summary.txt")
     user_config["sources"] = load_json(path, "sources.json")
-    user_config["attachments"] = load_json(path, "attachments.json")
+    user_config["attachments"] = load_json(path, "attatchments.json")
     
     logger.info("Read miscellaneous data for: "+ user_config["module"])
     
@@ -55,7 +55,7 @@ def generate_document(language = "de"):
     """
     path = "./store/user/"
     
-    content = load_reports(path)
+    content = load_reports()
     template = DocxTemplate(path + "template/lerndoku_"+language+".docx")
 
     template.render(content)
@@ -69,9 +69,6 @@ def generate_document(language = "de"):
     logger.info(f"Created {docx_name}.")
 
 def main():
-    generate_document("de")
-
-if __name__ == "__main__":
     filename = datetime.now().strftime("%d-%m-%Y") + ".txt"
     log_path = "./store/logs/lerndoku/"
     
@@ -79,4 +76,7 @@ if __name__ == "__main__":
         os.makedirs(log_path)
     
     logging.basicConfig(filename=log_path + filename, level=logging.INFO)
+    generate_document("de")
+
+if __name__ == "__main__":
     main()

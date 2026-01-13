@@ -23,5 +23,7 @@ def load_file(path, filename):
     :param path: directory originating from project root 
     :param filename: filename 
     """
-    with open(path + filename) as f:
-        return f
+    file = open(path + filename)
+    content = file.read()
+    file.close()
+    return content
