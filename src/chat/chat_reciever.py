@@ -101,7 +101,7 @@ def handle_chatgpt(exchange):
     unicode_removed = re.sub(r"\\u[0-9a-fA-F]{4}", "", exchange["response"])
     newlined_result = re.sub(r"\\n", "\n",unicode_removed)
 
-    filename = exchange["messageId"]+".txt"
+    filename = exchange["messageId"]+".md"
 
     try:
         store_file(path, filename, newlined_result)

@@ -29,7 +29,6 @@ ALIAS_REGISTRY = {
     }
 }
 
-
 class Task:
     """Represents a running task."""
 
@@ -103,10 +102,11 @@ class Orchestrator:
             return
 
         try:
-            task.stop()
-            print(f"{alias} stopped")
+            task.stop() 
+            runtime = time.time() - task.start_time
+            print(f"{alias} stopped. Ran for: {runtime:.1f}s")
             timestamp = datetime.now().strftime("%H:%M:%S")
-            logger.info(f"[{timestamp}] Stopped {alias}.")
+            logger.info(f"[{timestamp}] Stopped {alias}. Was running for: {runtime:.1f}s")
         except RuntimeError as e:
             print(e)
     
@@ -118,12 +118,16 @@ class Orchestrator:
         for alias in ALIAS_REGISTRY:
             task = self.tasks.get(alias)
             if not task:
-                print(f"{alias:12} | not started")
+                print(f"{alias:12} | inactive |")
                 continue
 
             alive = task.process.poll() is None
-            runtime = time.time() - task.start_time
-            print(f"{alias:12} | alive={alive} | {runtime:.1f}s")
+
+            if alive:
+                runtime = time.time() - task.start_time
+                print(f"{alias:12} | active | {runtime:.1f}s")
+            else:
+                print(f"{alias:12} | inactive |")
 
 def shutdown(orch):
     """
@@ -158,6 +162,8 @@ def CLI():
             case "exit":
                 shutdown(orch)
                 break
+            case "services":
+                print(", ".join(ALIAS_REGISTRY.keys()))
             case "flush":
                 logger.info("Flushing user data.")
 
@@ -186,10 +192,10 @@ def CLI():
                 user_path = "./store/user/"
                 store_file(user_path, "summary.txt", "")
                 store_json(user_path, "sources.json", [{"attachment": ""}])
-                store_json(user_path, "attachments.json", [{"resource": "", "source": ""}])
+                store_json(user_path, "attatchments.json", [{"resource": "", "source": ""}])
                 logger.info("Created empty document templates.")
             case _:
-                print("Commands: start <alias>, stop <alias>, status, exit, flush")
+                print("Commands: start <alias>, stop <alias>, status, exit, services, flush")
 
 def main():
     filename = datetime.now().strftime("%d-%m-%Y") + ".txt"

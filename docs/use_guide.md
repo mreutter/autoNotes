@@ -9,7 +9,9 @@
     - Stop a given service. (Only works on indefinete services like "chat_server")
  - status
     - Will display the status of all services and whether or not they are running.
- - flush
+ - services
+    - Will display the selection of services which can be run from the orchistrator.
+- flush
     - Will dispose of all user data (except configuration and templates).
  - exit
     - This is required to gracefully stop the orchistrator and all currently running tasks. 
