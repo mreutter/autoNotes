@@ -10,7 +10,7 @@ from src.utils.load import load_json, load_file
 
 def load_reports():
     """
-    Loads all "day.json" files from their daily directories at "./store/report/<date>/" and converts it into a format the template can use.
+    Loads all files from their daily directories at "./store/report/<date>/" and converts it into a format the template can use.
     """
     path = "./store/user/"
     user_config = load_json(path, "lerndoku_user.json")
@@ -25,14 +25,20 @@ def load_reports():
     months = ["JAN", "FEB", "MAR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
     reports = []
     for d in days:
+        r = {}
         try:
-            r = load_json(report_path + d + "/","day.json")
+            r["workflow"] = load_file(report_path + d + "/","workflow.txt")
+            r["learnings"] = load_file(report_path + d + "/","learnings.txt")
+            with open(report_path + d + "/" + "competences.txt", "r") as file: # Read by line since template expects it
+                r["competences"] = file.readlines()
+            r["example"] = load_file(report_path + d + "/","example.txt")
+
             logger.info("Read reports for day: "+ d)
         except:
             print("Couldnt find daily report for: "+ d)
             logger.error("Couldnt find daily report for: "+ d)
             continue
-        
+
         date_parts = d.split("-")
         month = int(date_parts[1]) - 1
         r["date"] = date_parts[0] +"-"+ months[month] +"-"+date_parts[2]
@@ -40,8 +46,11 @@ def load_reports():
     
     user_config["dailyReport"] = reports
     user_config["summary"] = load_file(path, "summary.txt")
-    user_config["sources"] = load_json(path, "sources.json")
-    user_config["attachments"] = load_json(path, "attatchments.json")
+    sources = load_json(path, "sources.json")
+    attachments = load_json(path, "attatchments.json")
+
+    user_config["sources"] = sources if len(sources) > 0 else None
+    user_config["attachments"] = attachments if len(attachments) > 0 else None
     
     logger.info("Read miscellaneous data for: "+ user_config["module"])
     

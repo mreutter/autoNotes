@@ -67,7 +67,13 @@ def infer_information(timestamp, url, title):
     Gets information from title and URL via simple parsing.
     """
     parsedURL = urlparse(url)
-    service = parsedURL.hostname.split('.')[-2]
+
+    host_parts = parsedURL.hostname.split('.')
+    if len(host_parts) >= 2:
+        service = parsedURL.hostname.split('.')[-2]
+    else:
+        service = parsedURL.hostname
+
     topic = re.split(r'\s*[:@|-]\s*', title)[0]
     
     found_context = False
@@ -117,7 +123,7 @@ def generate_timestamped_report(assoc_records, unassoc_records):
     unassoc_records.sort(key=lambda r: r["timestamp"])
 
     # Create Path
-    report_path = "./store/report/" + str(datetime.now().strftime("%d-%m-%Y"))+ "/browse/"
+    report_path = "./store/report/" + str(datetime.now().strftime("%d-%m-%Y")) + "/"
     if not os.path.exists(report_path):
         os.makedirs(report_path)
 
@@ -125,7 +131,7 @@ def generate_timestamped_report(assoc_records, unassoc_records):
     try:
         filename = "assoc.json"
         if len(assoc_records) > 0:
-            store_json(report_path, filename, assoc_records)
+            store_json(report_path + "browse/", filename, assoc_records)
         logger.info(f"Created {filename} report at: "+ report_path)
     except OSError:
         logger.error(f"Failed to create {filename} file at: " + report_path)
@@ -134,23 +140,18 @@ def generate_timestamped_report(assoc_records, unassoc_records):
     try:
         filename = "unassoc.json"
         if len(unassoc_records) > 0:
-            store_json(report_path, filename, unassoc_records) 
+            store_json(report_path + "browse/", filename, unassoc_records) 
         logger.info(f"Created {filename} report at: "+ report_path)
     except OSError:
         logger.error(f"Failed to create {filename} file at: " + report_path)
 
     # Create Report
     try:
-        filename = "day.json"
-        day_obj = {
-            "workflow": "",
-            "learnings": "",
-            "competences": [
-                
-            ],
-            "example": ""
-        }
-        store_json(report_path, filename, day_obj)
+        store_file(report_path, "workflow.txt", "")
+        store_file(report_path, "learnings.txt", "")
+        store_file(report_path, "competences.txt", "")
+        store_file(report_path, "example.txt", "")
+        
         logger.info(f"Created {filename} report at: "+ report_path)
     except:
         logger.error(f"Failed to create {filename} at: " + report_path)

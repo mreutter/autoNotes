@@ -201,8 +201,8 @@ def CLI():
 
                 user_path = "./store/user/"
                 store_file(user_path, "summary.txt", "")
-                store_json(user_path, "sources.json", [{"attachment": ""}])
-                store_json(user_path, "attatchments.json", [{"resource": "", "source": ""}])
+                store_json(user_path, "attatchments.json", [{"attachment": ""}])
+                store_json(user_path, "sources.json", [{"resource": "", "source": ""}])
                 logger.info("Created empty document templates.")
             case _:
                 print("Commands: start <alias>, stop <alias>, status, exit, services, flush")
