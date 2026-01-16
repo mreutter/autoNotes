@@ -11,6 +11,22 @@ logger = logging.getLogger(__name__)
 from datetime import datetime
 from src.utils.store import store_file, store_json
 
+# -----------------------------------------------------------------------------
+# Environment Variables
+# -----------------------------------------------------------------------------
+
+FILE_WORKFLOW = os.getenv("FILE_WORKFLOW", "workflow.txt")
+FILE_LEARNINGS= os.getenv("FILE_LEARNINGS", "learnings.txt")
+FILE_COMPETENCES = os.getenv("FILE_COMPETENCES", "competences.txt")
+FILE_EXAMPLE = os.getenv("FILE_EXAMPLE", "example.txt")
+
+FILE_SUMMARY = os.getenv("FILE_SUMMARY", "summary.txt")
+FILE_SOURCES = os.getenv("FILE_SOURCES", "sources.txt")
+FILE_ATTATCHMENTS = os.getenv("FILE_ATTATCHMENTS", "attatchments.txt")
+
+# -----------------------------------------------------------------------------
+# Globals
+# -----------------------------------------------------------------------------
 
 PROJECT_ROOT = os.path.abspath(os.getcwd())
 
@@ -19,15 +35,19 @@ ALIAS_REGISTRY = {
         "path": "src/generator/lerndoku.py",
         "mode": "sync",
     },
-    "chat_server": {
+    "chat_recieve": {
         "path": "src/chat/chat_reciever.py",
         "mode": "service",
     },
-    "browser_history": {
+    "browser_report": {
         "path": "src/browser/browser_history_report.py",
         "mode": "sync",
     }
 }
+
+# -----------------------------------------------------------------------------
+# Task 
+# -----------------------------------------------------------------------------
 
 class Task:
     """Represents a running task."""
@@ -56,6 +76,10 @@ class Task:
             raise RuntimeError("Task cannot be stopped")
 
         self.process.terminate()
+
+# -----------------------------------------------------------------------------
+# Orchestrator
+# -----------------------------------------------------------------------------
 
 class Orchestrator:
     """Interface to access all tasks and get information from them."""
@@ -115,7 +139,8 @@ class Orchestrator:
             timestamp = datetime.now().strftime("%H:%M:%S")
             logger.info(f"[{timestamp}] Stopped {alias}. Was running for: {runtime:.1f}s")
         except RuntimeError as e:
-            print(e)
+            logger.error(e)
+            print("An error occured when stopping task.")
     
 
     def status(self):
@@ -138,6 +163,10 @@ class Orchestrator:
                 print(f"{padded_name} |  active  | {runtime:.1f}s")
             else:
                 print(f"{padded_name} | inactive |")
+
+# -----------------------------------------------------------------------------
+# CLI
+# -----------------------------------------------------------------------------
 
 def shutdown(orch):
     """
@@ -200,12 +229,16 @@ def CLI():
                     pass
 
                 user_path = "./store/user/"
-                store_file(user_path, "summary.txt", "")
-                store_json(user_path, "attatchments.json", [{"attachment": ""}])
-                store_json(user_path, "sources.json", [{"resource": "", "source": ""}])
+                store_file(user_path, FILE_SUMMARY, "")
+                store_json(user_path, FILE_ATTATCHMENTS, [{"attachment": ""}])
+                store_json(user_path, FILE_SOURCES, [{"resource": "", "source": ""}])
                 logger.info("Created empty document templates.")
             case _:
                 print("Commands: start <alias>, stop <alias>, status, exit, services, flush")
+
+# -----------------------------------------------------------------------------
+# Entry point 
+# -----------------------------------------------------------------------------
 
 def main():
     filename = datetime.now().strftime("%d-%m-%Y") + ".txt"

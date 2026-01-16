@@ -1,15 +1,3 @@
-"""
-chat_reciever.py
-
-Minimal WebSocket server that receives JSON messages where the `data` field
-may be gzip-compressed. Only the `data` field is decompressed; the envelope
-remains plain JSON.
-
-Environment variables:
-  WS_ADDR (default: 127.0.0.1)
-  WS_PORT (default: 9000)
-"""
-
 import os, sys
 sys.path[0] = os.getcwd()
 
@@ -29,11 +17,9 @@ from src.utils.store import store_json, store_file
 WS_ADDR = os.getenv("WS_ADDR", "127.0.0.1")
 WS_PORT = int(os.getenv("WS_PORT", "9000"))
 
-
 # -----------------------------------------------------------------------------
 # Data handling
 # -----------------------------------------------------------------------------
-
 
 def handle_data(obj):
     # Loads data part

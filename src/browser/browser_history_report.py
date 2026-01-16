@@ -1,11 +1,3 @@
-"""
-browser_history_report.py
-
-Extracts Chrome browser history, filters by timeframe,
-and produces a timestamped activity report.
-
-"""
-
 import sys, os
 sys.path[0] = os.getcwd()
 from datetime import datetime 
@@ -17,6 +9,15 @@ from urllib.parse import urlparse
 from src.utils.load import load_json
 from src.utils.store import store_file, store_json
 from browser_history.browsers import Chrome
+
+# -----------------------------------------------------------------------------
+# Environment Variables
+# -----------------------------------------------------------------------------
+
+FILE_WORKFLOW = os.getenv("FILE_WORKFLOW", "workflow.txt")
+FILE_LEARNINGS= os.getenv("FILE_LEARNINGS", "learnings.txt")
+FILE_COMPETENCES = os.getenv("FILE_COMPETENCES", "competences.txt")
+FILE_EXAMPLE = os.getenv("FILE_EXAMPLE", "example.txt")
 
 # -----------------------------------------------------------------------------
 # History extraction
@@ -115,6 +116,23 @@ def infer_information(timestamp, url, title):
 # Report generation
 # -----------------------------------------------------------------------------
 
+def setup_report(report_path):
+    """
+    Sets up empty report files.
+    
+    :param report_path: The location of these files.
+    """
+    try:
+        store_file(report_path, FILE_WORKFLOW, "")
+        store_file(report_path, FILE_LEARNINGS, "")
+        store_file(report_path, FILE_COMPETENCES, "")
+        store_file(report_path, FILE_EXAMPLE, "")
+        
+        logger.info(f"Created report at: "+ report_path)
+    except:
+        logger.error(f"Failed to create report at: " + report_path)
+
+
 def generate_timestamped_report(assoc_records, unassoc_records):
     """
     Generate timestamped reports of browsing history entries. Adds unassociated entries to a file for later association.
@@ -124,8 +142,8 @@ def generate_timestamped_report(assoc_records, unassoc_records):
 
     # Create Path
     report_path = "./store/report/" + str(datetime.now().strftime("%d-%m-%Y")) + "/"
-    if not os.path.exists(report_path):
-        os.makedirs(report_path)
+    if not os.path.exists(report_path + "browse/"):
+        os.makedirs(report_path + "browse/")
 
     # All associated urls
     try:
@@ -134,7 +152,7 @@ def generate_timestamped_report(assoc_records, unassoc_records):
             store_json(report_path + "browse/", filename, assoc_records)
         logger.info(f"Created {filename} report at: "+ report_path)
     except OSError:
-        logger.error(f"Failed to create {filename} file at: " + report_path)
+        logger.error(OSError)
 
     # All unassociated urls    
     try:
@@ -143,22 +161,15 @@ def generate_timestamped_report(assoc_records, unassoc_records):
             store_json(report_path + "browse/", filename, unassoc_records) 
         logger.info(f"Created {filename} report at: "+ report_path)
     except OSError:
-        logger.error(f"Failed to create {filename} file at: " + report_path)
+        logger.error(OSError)
 
-    # Create Report
-    try:
-        store_file(report_path, "workflow.txt", "")
-        store_file(report_path, "learnings.txt", "")
-        store_file(report_path, "competences.txt", "")
-        store_file(report_path, "example.txt", "")
-        
-        logger.info(f"Created {filename} report at: "+ report_path)
-    except:
-        logger.error(f"Failed to create {filename} at: " + report_path)
+    setup_report(report_path)
+
 
 # -----------------------------------------------------------------------------
 # Entry point
 # -----------------------------------------------------------------------------
+
 def main():
     """
     Extract recent Chrome history and print a timestamped report.
@@ -174,7 +185,7 @@ def main():
     
     logging.basicConfig(filename=log_path + filename, level=logging.INFO)
     
-    domain_obj = load_json("./src/browser/", "domain.json")
+    domain_obj = load_json("./store/user/", "domain.json")
 
     CONTEXT = domain_obj["context"]
     DOMAIN_CONTEXT_MAP = domain_obj["domain_context_map"]
