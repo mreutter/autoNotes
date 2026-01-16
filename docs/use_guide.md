@@ -1,4 +1,4 @@
-## How to use:
+# How to use:
 1. Run `main.py` to start the orchistrator
 2. This will launch a CLI where you can enter different commands.
 
@@ -18,8 +18,17 @@
 
 ## Services:
  - lerndoku
-    - Launches `generate_docx.py` which looks through each daily report, "lerndoku_user.json" and summary, sources and attachments (in the user folder) and creates a "lerndoku" from those.
+    - Launches `lerndoku.py` which looks through each daily report, "lerndoku_user.json" and summary, sources and attachments (in the user folder) and creates a "lerndoku" from those.
  - chat_server
     - Launches `chat_reciever.py` which starts a Web Socket Server on the predefined IP address and Port. It recieves the messages from the "Interceptor" Extension running on a tab in the browser and saves them in the "convo/<provider>" folder
  - browser_history
-    - Launches `browser_history_report.py` which extracts todays browser history and orders them according to their source and if it is a known source or an unknown. 
+    - Launches `browser_history_report.py` which extracts todays browser history and orders them according to their source and if it is a known source or an unknown.
+
+## lerndoku
+This commands generates a lerndoku from the template. It reads from the daily reports so those need to be created first by using the `browser_history` service.
+
+## browser_history
+It generates two reports consisting of associated or "known" URLs and unassociated or "unknown" URLs. The user can read the Progress / Subjects explored throughout that day by reading the associated report and learn what websites haven been registered before to then add an association in the `domain.json` file.
+
+## chat_reciever
+Whilst the reciever is running it accepts the data sent by the interceptor extension. It saves those exchanges under `/convo`.
