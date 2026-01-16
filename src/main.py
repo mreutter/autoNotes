@@ -21,7 +21,7 @@ FILE_COMPETENCES = os.getenv("FILE_COMPETENCES", "competences.txt")
 FILE_EXAMPLE = os.getenv("FILE_EXAMPLE", "example.txt")
 
 FILE_SUMMARY = os.getenv("FILE_SUMMARY", "summary.txt")
-FILE_SOURCES = os.getenv("FILE_SOURCES", "sources.txt")
+FILE_SOURCES = os.getenv("FILE_SOURCES", "sources.json")
 FILE_ATTATCHMENTS = os.getenv("FILE_ATTATCHMENTS", "attatchments.txt")
 
 # -----------------------------------------------------------------------------
@@ -205,6 +205,7 @@ def CLI():
                 print(", ".join(ALIAS_REGISTRY.keys()))
             case "flush":
                 logger.info("Flushing user data.")
+                print("Flushing user data.")
 
                 # Remove gathered data
                 try:
@@ -230,8 +231,8 @@ def CLI():
 
                 user_path = "./store/user/"
                 store_file(user_path, FILE_SUMMARY, "")
-                store_json(user_path, FILE_ATTATCHMENTS, [{"attachment": ""}])
-                store_json(user_path, FILE_SOURCES, [{"resource": "", "source": ""}])
+                store_file(user_path, FILE_ATTATCHMENTS, "")
+                store_file(user_path, FILE_SOURCES, "")
                 logger.info("Created empty document templates.")
             case _:
                 print("Commands: start <alias>, stop <alias>, status, exit, services, flush")
